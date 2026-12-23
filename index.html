@@ -150,6 +150,50 @@
     animation: twinkle 1.4s ease-in-out infinite;
   }
   @keyframes twinkle { 0%,100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.2); } }
+  /* Goddess stats screen */
+  .goddess {
+    position: fixed; inset: 0; z-index: 40; display: none; overflow-y: auto;
+    background: radial-gradient(ellipse at top, #5b2a9e 0%, #1a0d3d 55%, #07030f 100%);
+    color: #fff; text-align: center; font-family: Georgia, "Times New Roman", serif;
+    padding: max(24px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+  }
+  .goddess.show { display: block; animation: fade .6s ease; }
+  .g-inner { max-width: 560px; margin: 0 auto; }
+  .crown { font-size: 56px; animation: bob 2.4s ease-in-out infinite; }
+  .g-title { font-size: clamp(1.6rem, 6vw, 2.2rem); margin: 6px 0 4px; color: #ffe9a8; text-shadow: 0 0 16px rgba(255,220,120,.6); }
+  .g-sub { margin: 0 0 22px; opacity: .85; font-style: italic; }
+  .g-section { margin: 22px 0 8px; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; color: #ffb8e6; }
+  .g-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat {
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,220,150,.35);
+    border-radius: 16px; padding: 14px 8px; backdrop-filter: blur(4px);
+  }
+  .stat b { display: block; font-size: clamp(1.4rem, 6vw, 1.9rem); color: #ffe9a8; font-variant-numeric: tabular-nums; }
+  .stat small { font-size: .75rem; opacity: .85; text-transform: uppercase; letter-spacing: .08em; }
+  .g-footer { margin-top: 26px; font-style: italic; color: #ffd6f0; font-size: 1rem; }
+  @media (min-width: 600px) { .g-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 480px) {
+    h1 { font-size: 1.25rem; margin-top: 16px; }
+    .card { padding: 22px 18px; }
+    .card h2 { font-size: 1.3rem; }
+    .card p { font-size: .98rem; }
+  }
+  .memory-card { max-height: 85vh; display: flex; flex-direction: column; text-align: left; }
+  .memory-body { overflow-y: auto; min-height: 0; flex: 1; padding-right: 4px; }
+  .memory-card #memoryNext { align-self: center; margin-top: 12px; flex-shrink: 0; }
+  .memory-card h2 { text-align: center; }
+  .memory-card p { font-size: 1rem; }
+  .wish-box { margin: 0 auto; max-width: 420px; }
+  .wish-box textarea {
+    width: 100%; min-height: 90px; border-radius: 14px; padding: 12px;
+    border: 1px solid rgba(255,220,150,.5); background: rgba(255,255,255,.1);
+    color: #fff; font: inherit; resize: vertical; box-sizing: border-box;
+  }
+  .wish-box textarea::placeholder { color: rgba(255,255,255,.6); }
+  .wish-box button { margin-top: 10px; }
+  .wish-status { min-height: 1.4em; margin: 8px 0 0; color: #ffe9a8; font-style: italic; }
+  .smoke { position: absolute; left: 50%; bottom: 24px; font-size: 14px; transform: translateX(-50%); animation: smokeUp 1.2s ease-out forwards; pointer-events: none; }
+  @keyframes smokeUp { to { transform: translate(-50%, -30px); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -208,10 +252,75 @@
 <div id="message" class="overlay">
   <div class="card">
     <h2>Happy Birthday, Shravani! 💜</h2>
-    <p>Finally the real one! Hope this year is full of good music, good food, and everything that makes you smile, you have been a wonderful friend this year also its great to have such a friend as you. I am not good with words but i am forever grateful to have a friend like you. 💜</p>
-    <p>Thank you for being such an amazing friend. Let's celebrate soon, Cheonsa style! 🎉</p>
+    <p>Shravani, this is the real one, and I wanted it to say the things I don't always say out loud. You have been a good friend to me, always there to listen, and I don't take that for granted. I'm not the best with words, but I want you to know how much you matter to me.</p>
+    <p>I hope this year brings you good music, good food, and the kind of days that make you smile, the same way you make the people around you feel. Whatever happens and however often we text or meet, I want us to keep going as friends, sharing the joy and the hard days alike. 💜</p>
+    <p>Happy 20th birthday, Shravani. Let's celebrate soon, Cheonsa style! 🎉</p>
     <div class="sign">— Mohith</div>
     <button id="close">Close</button>
+  </div>
+</div>
+
+
+<!-- Wish prompt shown before the candles are blown out -->
+<div id="wishOverlay" class="overlay">
+  <div class="card">
+    <h2>Make a wish 🌟</h2>
+    <p>Type your wish, then blow out the candles.</p>
+    <textarea id="cakeWish" maxlength="300" placeholder="I wish..." style="width:100%;min-height:90px;border-radius:14px;padding:12px;border:1px solid #d9bdff;font:inherit;box-sizing:border-box;resize:vertical;"></textarea>
+    <button id="blowBtn">Blow the candles 💨</button>
+    <p id="cakeWishStatus" style="min-height:1.4em;color:#7a2fd1;font-style:italic;margin:8px 0 0;"></p>
+  </div>
+</div>
+
+<!-- Memory card shown after the final message -->
+<div id="memory" class="overlay">
+  <div class="card memory-card">
+    <h2>Our memory 💜</h2>
+    <div class="memory-body">
+    <p>It was your birthday on 24 December 2022, when, after so long, I heard your voice for the first time. From that day, we have been very good friends, and I want this to keep going no matter what.</p>
+    <p>You are my friend even if we don't text for long or don't meet enough. It doesn't change anything: we are the friends we always were. I like that you are always there to listen.</p>
+    <p>To be honest, sometimes when we text, you don't talk much, and it feels like I'm the only one pushing too much. I know it's not your thing, and you don't like to talk a lot. I don't feel there is still a barrier between us; it's just what I feel.</p>
+    <p>But more importantly, none of this matters, because I want us to stay friends just as we are, enjoying simple things and sharing both joy and sorrow.</p>
+    <div class="sign">— Mohith</div>
+    </div>
+    <button id="memoryNext">Continue</button>
+  </div>
+</div>
+
+<!-- Goddess stats screen shown at the end -->
+<div id="goddess" class="goddess">
+  <div class="g-inner">
+    <div class="crown">👑</div>
+    <h2 class="g-title">Her Majesty, Shravani</h2>
+    <p class="g-sub">Born 24 December 2006 · still shining ✨</p>
+
+    <div class="g-section">Her age, ticking live</div>
+    <div class="g-grid">
+      <div class="stat"><b id="gYears">0</b><small>Years</small></div>
+      <div class="stat"><b id="gMonths">0</b><small>Months</small></div>
+      <div class="stat"><b id="gDays">0</b><small>Days</small></div>
+      <div class="stat"><b id="gHours">0</b><small>Hours</small></div>
+      <div class="stat"><b id="gMinutes">0</b><small>Minutes</small></div>
+      <div class="stat"><b id="gSeconds">0</b><small>Seconds</small></div>
+    </div>
+
+    <div class="g-section">Lifetime totals</div>
+    <div class="g-grid">
+      <div class="stat"><b id="tDays">0</b><small>Days lived</small></div>
+      <div class="stat"><b id="tHours">0</b><small>Hours lived</small></div>
+      <div class="stat"><b id="tBirthdays">0</b><small>Birthdays</small></div>
+      <div class="stat"><b id="tSunrises">0</b><small>Sunrises seen</small></div>
+    </div>
+
+    <div class="g-section">Next birthday countdown</div>
+    <div class="g-grid">
+      <div class="stat"><b id="nDays">0</b><small>Days</small></div>
+      <div class="stat"><b id="nHours">0</b><small>Hours</small></div>
+      <div class="stat"><b id="nMinutes">0</b><small>Minutes</small></div>
+      <div class="stat"><b id="nSeconds">0</b><small>Seconds</small></div>
+    </div>
+
+    <p class="g-footer">Every single day of you has been a gift to the world 💜</p>
   </div>
 </div>
 
@@ -448,6 +557,54 @@
     return lightTime;
   }
 
+  function blowCandles() {
+    const finale = document.getElementById("finale");
+    const wish = document.getElementById("wish");
+    const candles = document.querySelectorAll("#cake .candle");
+    candles.forEach((c, i) => {
+      setTimeout(() => {
+        c.classList.remove("lit");
+        const puff = document.createElement("span");
+        puff.className = "smoke";
+        puff.textContent = "💨";
+        c.appendChild(puff);
+      }, i * 40);
+    });
+    const done = candles.length * 40;
+    setTimeout(() => {
+      wish.textContent = "Your wish is safe with me 🌟";
+      wish.classList.add("in");
+      burst();
+    }, done + 600);
+    setTimeout(() => {
+      finale.classList.remove("show");
+      burst();
+      messageOverlay.classList.add("show");
+    }, done + 3500);
+  }
+
+  document.getElementById("blowBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("blowBtn");
+    const text = document.getElementById("cakeWish").value.trim();
+    const status = document.getElementById("cakeWishStatus");
+    btn.disabled = true;
+    if (text) {
+      status.textContent = "Sending your wish...";
+      try {
+        await fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ friend: FRIEND_NAME, answers: [], wish: text })
+        });
+      } catch (e) { /* still blow the candles even if sending fails */ }
+    }
+    document.getElementById("wishOverlay").classList.remove("show");
+    btn.disabled = false;
+    document.getElementById("cakeWish").value = "";
+    status.textContent = "";
+    blowCandles();
+  });
+
   function showFinale() {
     const finale = document.getElementById("finale");
     const canvas = document.getElementById("fireworks");
@@ -474,18 +631,8 @@
     setTimeout(() => cake.classList.add("in"), 6200);
     const lightTime = buildCandles(cake);
 
-    // 3. Wish text and sparkle burst
-    setTimeout(() => {
-      wish.classList.add("in");
-      burst();
-    }, lightTime + 700);
-
-    // 4. Then the real message
-    setTimeout(() => {
-      finale.classList.remove("show");
-      burst();
-      messageOverlay.classList.add("show");
-    }, lightTime + 4000);
+    // 3. Ask for the wish before the candles are blown out
+    setTimeout(() => document.getElementById("wishOverlay").classList.add("show"), lightTime + 700);
   }
 
   document.getElementById("subNext").addEventListener("click", () => {
@@ -496,7 +643,85 @@
   document.getElementById("close").addEventListener("click", () => {
     messageOverlay.classList.remove("show");
     burst();
+    document.getElementById("memory").classList.add("show");
   });
+
+  document.getElementById("memoryNext").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("memory").classList.remove("show");
+    showGoddess();
+  });
+
+  // ---------- Goddess stats ----------
+  const BIRTH = new Date(2006, 11, 24, 0, 0, 0); // 24 December 2006
+
+  // Calendar-accurate age: years, months, days, hours, minutes, seconds since birth
+  function calendarAge(from, to) {
+    let years = to.getFullYear() - from.getFullYear();
+    let ann = new Date(from); ann.setFullYear(from.getFullYear() + years);
+    if (ann > to) { years--; ann = new Date(from); ann.setFullYear(from.getFullYear() + years); }
+
+    let months = (to.getFullYear() - ann.getFullYear()) * 12 + (to.getMonth() - ann.getMonth());
+    let mAnn = new Date(ann); mAnn.setMonth(ann.getMonth() + months);
+    if (mAnn > to) { months--; mAnn = new Date(ann); mAnn.setMonth(ann.getMonth() + months); }
+
+    let rem = to - mAnn;
+    const days = Math.floor(rem / 86400000); rem -= days * 86400000;
+    const hours = Math.floor(rem / 3600000); rem -= hours * 3600000;
+    const minutes = Math.floor(rem / 60000); rem -= minutes * 60000;
+    const seconds = Math.floor(rem / 1000);
+    return { years, months, days, hours, minutes, seconds };
+  }
+
+  function setText(id, value) {
+    document.getElementById(id).textContent = Number(value).toLocaleString();
+  }
+
+  function updateGoddess() {
+    const now = new Date();
+    const age = calendarAge(BIRTH, now);
+    setText("gYears", age.years);
+    setText("gMonths", age.months);
+    setText("gDays", age.days);
+    setText("gHours", age.hours);
+    setText("gMinutes", age.minutes);
+    setText("gSeconds", age.seconds);
+
+    const totalMs = now - BIRTH;
+    const totalDays = Math.floor(totalMs / 86400000);
+    const totalHours = Math.floor(totalMs / 3600000);
+    const totalMinutes = Math.floor(totalMs / 60000);
+    setText("tDays", totalDays);
+    setText("tHours", totalHours);
+    setText("tBirthdays", age.years);
+    setText("tSunrises", totalDays + 1);
+
+    // Countdown to the next 24 December
+    let next = new Date(now.getFullYear(), 11, 24, 0, 0, 0);
+    if (next <= now) next = new Date(now.getFullYear() + 1, 11, 24, 0, 0, 0);
+    let diff = next - now;
+    const nd = Math.floor(diff / 86400000); diff -= nd * 86400000;
+    const nh = Math.floor(diff / 3600000); diff -= nh * 3600000;
+    const nm = Math.floor(diff / 60000); diff -= nm * 60000;
+    const ns = Math.floor(diff / 1000);
+    setText("nDays", nd);
+    setText("nHours", nh);
+    setText("nMinutes", nm);
+    setText("nSeconds", ns);
+  }
+
+  let goddessTimer = null;
+  function showGoddess() {
+    const g = document.getElementById("goddess");
+    g.classList.add("show");
+    try { updateGoddess(); } catch (e) { console.error(e); }
+    clearInterval(goddessTimer);
+    goddessTimer = setInterval(updateGoddess, 1000);
+    // Sparkle burst when the stats appear
+    burst();
+  }
+
+
 </script>
 </body>
 </html>

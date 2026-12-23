@@ -291,23 +291,14 @@
 <div id="goddess" class="goddess">
   <div class="g-inner">
     <div class="crown">👑</div>
-    <h2 class="g-title">Her Majesty, Shravani</h2>
+    <h2 class="g-title">Shravani</h2>
     <p class="g-sub">Born 24 December 2006 · still shining ✨</p>
-
-    <div class="g-section">Her age, ticking live</div>
-    <div class="g-grid">
-      <div class="stat"><b id="gYears">0</b><small>Years</small></div>
-      <div class="stat"><b id="gMonths">0</b><small>Months</small></div>
-      <div class="stat"><b id="gDays">0</b><small>Days</small></div>
-      <div class="stat"><b id="gHours">0</b><small>Hours</small></div>
-      <div class="stat"><b id="gMinutes">0</b><small>Minutes</small></div>
-      <div class="stat"><b id="gSeconds">0</b><small>Seconds</small></div>
-    </div>
 
     <div class="g-section">Lifetime totals</div>
     <div class="g-grid">
       <div class="stat"><b id="tDays">0</b><small>Days lived</small></div>
       <div class="stat"><b id="tHours">0</b><small>Hours lived</small></div>
+      <div class="stat"><b id="tHeart">0</b><small>Heartbeats</small></div>
       <div class="stat"><b id="tBirthdays">0</b><small>Birthdays</small></div>
       <div class="stat"><b id="tSunrises">0</b><small>Sunrises seen</small></div>
     </div>
@@ -689,12 +680,6 @@
   function updateGoddess() {
     const now = new Date();
     const age = calendarAge(BIRTH, now);
-    setText("gYears", age.years);
-    setText("gMonths", age.months);
-    setText("gDays", age.days);
-    setText("gHours", age.hours);
-    setText("gMinutes", age.minutes);
-    setText("gSeconds", age.seconds);
 
     const totalMs = now - BIRTH;
     const totalDays = Math.floor(totalMs / 86400000);
@@ -702,6 +687,7 @@
     const totalMinutes = Math.floor(totalMs / 60000);
     setText("tDays", totalDays);
     setText("tHours", totalHours);
+    setText("tHeart", totalMinutes * 72); // ~72 beats per minute
     setText("tBirthdays", age.years);
     setText("tSunrises", totalDays + 1);
 

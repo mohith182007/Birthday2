@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheonsa Birthday Surprise 💜</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow: hidden; position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    background: radial-gradient(circle at top, #5b2a9e, #1c0d3a 60%, #0a0518);
+    font-family: "Segoe UI", system-ui, sans-serif; color: #fff; text-align: center; padding: 20px;
+  }
+  h1 { font-size: clamp(1.3rem, 5vw, 2rem); margin: 30px 0 8px; }
+  #hint { opacity: .85; min-height: 1.5em; margin: 0 0 20px; font-size: 1.05rem; }
+  #stage { position: relative; width: 100%; flex: 1; }
+
+  .gift {
+    width: 120px; height: 120px; position: absolute; cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: left .4s ease, top .4s ease, opacity .4s;
+    user-select: none;
+  }
+  .gift.shake { animation: shake .4s infinite; }
+  .gift .box {
+    position: absolute; bottom: 0; width: 120px; height: 84px;
+    background: linear-gradient(135deg, #b77bff, #6a0dad); border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.5);
+  }
+  .gift .ribbon-v { position: absolute; width: 12px; height: 84px; left: 54px; bottom: 0; background: #ffe36b; }
+  .gift .lid {
+    position: absolute; top: 30px; left: -6px; width: 132px; height: 30px;
+    background: linear-gradient(135deg, #c99bff, #8a2be2); border-radius: 6px;
+    transition: transform .5s, opacity .5s; transform-origin: left center;
+  }
+  .gift .ribbon-h { position: absolute; height: 12px; width: 132px; left: 0; top: 9px; background: #ffe36b; }
+  .gift.open .lid { transform: translateY(-70px) rotate(-30deg); opacity: 0; }
+  .gift.open .box { opacity: 0; transition: opacity .5s; }
+  .gift.done { opacity: .25; pointer-events: none; }
+
+  @keyframes shake {
+    0%,100% { transform: translate(-50%,-50%) rotate(0); }
+    25% { transform: translate(-50%,-50%) rotate(-6deg); }
+    75% { transform: translate(-50%,-50%) rotate(6deg); }
+  }
+
+  .overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.6); padding: 20px; z-index: 20;
+  }
+  .overlay.show { display: flex; animation: fade .3s ease; }
+  .card {
+    background: #fff; color: #2a1a4a; border-radius: 22px; padding: 28px 24px;
+    max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    animation: pop .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.6rem; color: #7a2fd1; }
+  .card p { font-size: 1.05rem; line-height: 1.55; margin: 0 0 14px; }
+  .card.fake h2 { color: #d12f6a; }
+  .card .sign { font-weight: 600; margin-top: 16px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .choices button { margin: 0; background: #f1e6ff; color: #2a1a4a; }
+  .choices button:hover { background: #d9bdff; }
+  button {
+    margin-top: 14px; padding: 10px 22px; border: none; border-radius: 999px;
+    background: #7a2fd1; color: #fff; font-size: 1rem; cursor: pointer;
+  }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+
+  .confetti {
+    position: fixed; top: -20px; width: 10px; height: 14px; z-index: 30;
+    pointer-events: none; animation: fall linear forwards;
+  }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .heart {
+    position: fixed; font-size: 22px; z-index: 30; pointer-events: none;
+    animation: rise 1.4s ease-out forwards;
+  }
+  @keyframes rise { to { transform: translateY(-120px); opacity: 0; } }
+
+  /* Fairy-tale finale: fireworks, then a 20-candle cake */
+  #finale {
+    flex-direction: column; overflow: hidden;
+    background: radial-gradient(ellipse at bottom, #4b2a86 0%, #1a0d3d 55%, #07030f 100%);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  #fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 21; }
+  #finale .content { position: relative; z-index: 22; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  #finale .line {
+    opacity: 0; transform: translateY(16px); margin: 6px; padding: 0 12px;
+    font-size: clamp(1.4rem, 5.5vw, 2.2rem); font-style: italic; color: #ffe9a8;
+    text-shadow: 0 0 14px rgba(255,220,120,.7);
+  }
+  #finale .l2 { color: #ffb8e6; text-shadow: 0 0 14px rgba(255,160,220,.7); }
+  #finale.show .l1 { animation: lineIn .7s .2s forwards; }
+  #finale.show .l2 { animation: lineIn .7s 1.3s forwards; }
+  @keyframes lineIn { to { opacity: 1; transform: none; } }
+
+  .cake-wrap {
+    position: relative; width: 260px; height: 230px; margin-top: 10px;
+    opacity: 0; transform: translateY(60px) scale(.8);
+    transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,1.1,.4,1);
+  }
+  .cake-wrap.in { opacity: 1; transform: none; }
+  .tier { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 16px; box-shadow: 0 10px 30px rgba(255,150,220,.35); }
+  .t1 { width: 260px; height: 80px; bottom: 0; background: linear-gradient(#ffc2e6, #ff8fc9); }
+  .t2 { width: 200px; height: 70px; bottom: 80px; background: linear-gradient(#fff0f9, #ffc9ea); }
+  .t3 { width: 140px; height: 60px; bottom: 150px; background: linear-gradient(#ffe3f3, #ffb0dc); }
+  .frost { position: absolute; left: 0; right: 0; top: 0; height: 16px; background: #fff; border-radius: 16px 16px 12px 12px; }
+  .num {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    font-size: 40px; font-weight: 700; color: #ffd86b; text-shadow: 0 0 14px rgba(255,216,107,.8);
+  }
+  .candle {
+    position: absolute; width: 6px; height: 20px; background: linear-gradient(#ffffff, #ffe9a8);
+    border-radius: 2px; transform: translateX(-50%) scale(0);
+  }
+  .candle.pop { animation: popIn .45s cubic-bezier(.3,1.6,.5,1) forwards; }
+  @keyframes popIn {
+    0% { transform: translateX(-50%) scale(0); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+  .candle.candle-pink { background: repeating-linear-gradient(45deg, #ff9ad5 0 3px, #ffffff 3px 6px); }
+  .candle.candle-blue { background: linear-gradient(#e0f4ff, #6ec8ff); }
+  .candle.candle-mint { background: linear-gradient(#d4ffe9, #7fe3b8); }
+  .candle.candle-stripe { background: repeating-linear-gradient(0deg, #c99bff 0 4px, #ffffff 4px 8px); }
+  .candle.candle-gold { background: linear-gradient(#fff6c2, #ffd166); box-shadow: 0 0 6px #ffe08a; }
+  .candle.candle-purple { background: linear-gradient(#e6d4ff, #a57bff); }
+  .flame {
+    position: absolute; width: 8px; height: 13px; bottom: 20px; left: 50%; transform: translateX(-50%) scale(0);
+    background: radial-gradient(circle at 50% 70%, #fff8c4, #ffb347 60%, #ff7a3c);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: 0 0 10px #ffc266;
+  }
+  .candle.lit .flame { transform: translateX(-50%) scale(1); animation: flicker .35s infinite alternate; }
+  @keyframes flicker { to { transform: translateX(-50%) scale(.85, 1.15); } }
+
+  .wish { margin-top: 14px; opacity: 0; font-size: clamp(1.2rem, 4.5vw, 1.7rem); color: #ffe9a8; font-style: italic; transition: opacity 1s; }
+  .wish.in { opacity: 1; }
+
+  .fairy {
+    position: fixed; bottom: -40px; font-size: 22px; z-index: 25; pointer-events: none;
+    animation: fairyRise 6s ease-in forwards;
+  }
+  @keyframes fairyRise { to { transform: translateY(-115vh) rotate(30deg); opacity: 0; } }
+  .twinkle {
+    position: fixed; font-size: 18px; z-index: 25; pointer-events: none; color: #fff3b0;
+    animation: twinkle 1.4s ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%,100% { opacity: .2; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.2); } }
+</style>
+</head>
+<body>
+
+<h1>💜 Hey Cheonsa, pick a box! 💜</h1>
+<p id="hint">Tap any gift</p>
+<div id="stage"></div>
+
+<!-- Fake result popup after each box -->
+<div id="fake" class="overlay">
+  <div class="card fake">
+    <h2 id="fakeTitle"></h2>
+    <p id="fakeText"></p>
+    <button id="fakeClose">Okay fine</button>
+  </div>
+</div>
+
+<!-- Dummy quiz before the final message -->
+<div id="quiz" class="overlay">
+  <div class="card">
+    <h2 id="quizQ"></h2>
+    <div class="choices" id="quizChoices"></div>
+    <p id="quizReact" style="min-height:1.5em;font-weight:600;color:#7a2fd1;"></p>
+    <button id="quizNext" style="display:none;">Next</button>
+  </div>
+</div>
+
+<!-- Subscription confirmation shown after the quiz -->
+<div id="subscribe" class="overlay">
+  <div class="card">
+    <div class="check">✅</div>
+    <h2>Subscription confirmed!</h2>
+    <p>Hi Shravani, your friendship has been renewed for <b>another year</b>.</p>
+    <p><b>Plan:</b> Non-cancellable Friendship Premium 💜</p>
+    <p><b>Next renewal:</b> same time next year 😏</p>
+    <button id="subNext">Continue</button>
+  </div>
+</div>
+
+<!-- Fairy-tale finale shown after the quiz -->
+<div id="finale" class="overlay">
+  <canvas id="fireworks"></canvas>
+  <div class="content">
+    <div class="line l1">Once upon a time... ✨</div>
+    <div class="line l2">Shravani, this one's for you!</div>
+    <div class="cake-wrap" id="cake">
+      <div class="tier t1"><div class="frost"></div></div>
+      <div class="tier t2"><div class="frost"></div><div class="num">20</div></div>
+      <div class="tier t3"><div class="frost"></div></div>
+    </div>
+    <div class="wish" id="wish">Make a wish... 🌟</div>
+  </div>
+</div>
+
+<!-- Real final message -->
+<div id="message" class="overlay">
+  <div class="card">
+    <h2>Happy Birthday, Shravani! 💜</h2>
+    <p>Finally the real one! Hope this year is full of good music, good food, and everything that makes you smile, you have been a wonderful friend this year also its great to have such a friend as you. I am not good with words but i am forever grateful to have a friend like you. 💜</p>
+    <p>Thank you for being such an amazing friend. Let's celebrate soon, Cheonsa style! 🎉</p>
+    <div class="sign">— Mohith</div>
+    <button id="close">Close</button>
+  </div>
+</div>
+
+<script>
+  // Edit these two lines to personalize the page
+  const FRIEND_NAME = "Shravani";
+  const YOUR_NAME = "Mohith";
+
+  document.querySelector("#message h2").textContent = "Happy Birthday, " + FRIEND_NAME + "! 💜";
+  document.querySelector("#message .sign").textContent = "— " + YOUR_NAME;
+
+  // Every box is fake. Add or remove entries to change how many boxes there are.
+  const FAKES = [
+    { title: "🎉 YOU WON A PRIZE! 🎉", text: "You won... nothing. Try another box 😏" },
+    { title: "YOU ARE FOOLED 😂", text: "Did you really think that was it? Keep going 💜" },
+    { title: "ERROR 404: GIFT NOT FOUND", text: "Just kidding. Pick another one 🤭" },
+    { title: "🎁 BIG PRIZE 🎁", text: "Congrats! Your prize is... a virtual high five ✋" }
+  ];
+
+  // Dummy questions. Any answer is accepted, and each one gets a silly reaction.
+  const QUIZ = [
+    { q: "Be honest: who is your favorite person ever? (Hint: it's not me 😏)", choices: ["Me", "Also me", "Definitely me", "Mhm, I'm not telling"], react: "Lol, we all know the answer 😂" },
+    { q: "How long have you been keeping this birthday a secret from everyone?", choices: ["Since forever", "Since yesterday", "Never", "I forgot"], react: "Suspicious... very suspicious 🤨" },
+    { q: "Rate my birthday wish skills out of 10", choices: ["10", "100", "Infinity", "Honestly 11"], react: "Okay okay, I'll take it 😎" },
+    { q: "Quick one: do you still owe me something?", choices: ["Yes", "No", "Maybe later", "What do you mean?"], react: "Hmm, we'll discuss that later 😏" },
+    { q: "On a scale of 1 to 10, how much do you secretly like me?", choices: ["1", "7", "10", "Not telling 😏"], react: "Noted. Writing that down 📝" },
+    { q: "If I asked you to watch a movie with me, what would you say?", choices: ["Maybe", "Only if you pay", "Yes obviously", "Ask me again"], react: "Hmm, interesting... 👀" },
+    { q: "Be honest: do I make you smile?", choices: ["Sometimes", "Always", "Only when I'm not annoying", "Never 🙃"], react: "We'll see... 😌" },
+    { q: "When you see my name pop up, what happens?", choices: ["I roll my eyes", "I smile a little", "I pretend I didn't see it", "Nothing, I'm too busy"], react: "Caught you blushing 😉" }
+  ];
+
+  const hint = document.getElementById("hint");
+  const stage = document.getElementById("stage");
+  const fakeOverlay = document.getElementById("fake");
+  const quizOverlay = document.getElementById("quiz");
+  const messageOverlay = document.getElementById("message");
+  const quizQ = document.getElementById("quizQ");
+  const quizChoices = document.getElementById("quizChoices");
+  const quizReact = document.getElementById("quizReact");
+  const quizNext = document.getElementById("quizNext");
+
+  const answers = [];
+  let boxes = [];
+  let openedCount = 0;
+  let quizIndex = 0;
+  let busy = false;
+
+  function randomPos() {
+    return { x: 15 + Math.random() * 70, y: 30 + Math.random() * 50 };
+  }
+
+  function burst() {
+    const colors = ["#b77bff", "#ffe36b", "#ff7ad9", "#4ad8ff", "#ffffff", "#8a2be2"];
+    for (let i = 0; i < 120; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2 + Math.random() * 2.5) + "s";
+      c.style.animationDelay = Math.random() * 0.4 + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5000);
+    }
+  }
+
+  function hearts(x, y) {
+    for (let i = 0; i < 6; i++) {
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = "💜";
+      h.style.left = x + (Math.random() * 60 - 30) + "px";
+      h.style.top = y + "px";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1500);
+    }
+  }
+
+  // Create one box per fake result
+  FAKES.forEach((fake, i) => {
+    const g = document.createElement("div");
+    g.className = "gift";
+    g.innerHTML = '<div class="box"></div><div class="ribbon-v"></div><div class="lid"><div class="ribbon-h"></div></div>';
+    const p = randomPos();
+    g.style.left = p.x + "%";
+    g.style.top = p.y + "%";
+    g.addEventListener("click", (e) => openBox(g, i, e));
+    stage.appendChild(g);
+    boxes.push(g);
+  });
+
+  function openBox(el, index, e) {
+    if (busy || el.classList.contains("done")) return;
+    busy = true;
+    hearts(e.clientX, e.clientY);
+    el.classList.add("shake");
+
+    setTimeout(() => {
+      el.classList.remove("shake");
+      el.classList.add("open", "done");
+      openedCount++;
+
+      const f = FAKES[index];
+      document.getElementById("fakeTitle").textContent = f.title;
+      document.getElementById("fakeText").textContent = f.text;
+      fakeOverlay.classList.add("show");
+      busy = false;
+    }, 500);
+  }
+
+  document.getElementById("fakeClose").addEventListener("click", () => {
+    fakeOverlay.classList.remove("show");
+    if (openedCount < boxes.length) {
+      const left = boxes.length - openedCount;
+      hint.textContent = left === 1 ? "One box left... or is it? 😏" : "Pick another one 💜";
+      boxes.forEach(b => {
+        if (!b.classList.contains("done")) {
+          const p = randomPos();
+          b.style.left = p.x + "%";
+          b.style.top = p.y + "%";
+        }
+      });
+    } else {
+      // All boxes opened: start the dummy quiz
+      hint.textContent = "Almost there... answer the questions 🤭";
+      stage.style.display = "none";
+      showQuestion();
+    }
+  });
+
+  function showQuestion() {
+    const item = QUIZ[quizIndex];
+    quizQ.textContent = "Question " + (quizIndex + 1) + ": " + item.q;
+    quizChoices.innerHTML = "";
+    quizReact.textContent = "";
+    quizNext.style.display = "none";
+    item.choices.forEach(choice => {
+      const b = document.createElement("button");
+      b.textContent = choice;
+      b.addEventListener("click", () => {
+        quizChoices.querySelectorAll("button").forEach(x => x.disabled = true);
+        quizReact.textContent = item.react;
+        answers.push({ question: item.q, answer: choice });
+        quizNext.textContent = quizIndex < QUIZ.length - 1 ? "Next" : "See your surprise";
+        quizNext.style.display = "inline-block";
+      });
+      quizChoices.appendChild(b);
+    });
+    quizOverlay.classList.add("show");
+  }
+
+  quizNext.addEventListener("click", () => {
+    quizIndex++;
+    if (quizIndex < QUIZ.length) {
+      showQuestion();
+    } else {
+      quizOverlay.classList.remove("show");
+      fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ friend: FRIEND_NAME, answers: answers })
+      }).catch(() => {});
+      document.getElementById("subscribe").classList.add("show");
+    }
+  });
+
+  function launchFireworks(canvas, duration) {
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ["#ff4f7b", "#ffe36b", "#7ad9ff", "#c99bff", "#ffffff", "#ff9ad5"];
+    let parts = [];
+    const start = Date.now();
+
+    function burstAt(x, y) {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 60; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = Math.random() * 5 + 1.5;
+        parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
+      }
+    }
+
+    function frame() {
+      if (Date.now() - start > duration) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (Math.random() < 0.08) {
+        burstAt(Math.random() * canvas.width, Math.random() * canvas.height * 0.5 + 60);
+      }
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.985; p.life -= 0.014;
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      parts = parts.filter(p => p.life > 0);
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(frame);
+    }
+    frame();
+  }
+
+  const CANDLE_STYLES = ["candle-pink", "candle-blue", "candle-mint", "candle-stripe", "candle-gold", "candle-purple"];
+
+  function buildCandles(cakeWrap) {
+    // Three layers, each candle sits on a tier's top surface
+    const layers = [
+      { bottom: 80,  lefts: [8, 18, 28, 232, 242, 252], time: 6800 }, // base ledge
+      { bottom: 150, lefts: [45, 73, 102, 130, 158, 187, 215], time: 7500 }, // middle tier
+      { bottom: 210, lefts: [85, 100, 115, 130, 145, 160, 175], time: 8200 }  // top tier
+    ];
+    const all = [];
+    layers.forEach(layer => {
+      const group = layer.lefts.map(x => {
+        const c = document.createElement("div");
+        c.className = "candle " + CANDLE_STYLES[Math.floor(Math.random() * CANDLE_STYLES.length)];
+        c.style.left = x + "px";
+        c.style.bottom = layer.bottom + "px";
+        c.innerHTML = '<div class="flame"></div>';
+        cakeWrap.appendChild(c);
+        return c;
+      });
+      // Every candle in this layer appears at the same moment
+      setTimeout(() => group.forEach(c => c.classList.add("pop")), layer.time);
+      all.push(...group);
+    });
+    // After all layers are placed, light every candle together
+    const lightTime = 9200;
+    setTimeout(() => all.forEach(c => c.classList.add("lit")), lightTime);
+    return lightTime;
+  }
+
+  function showFinale() {
+    const finale = document.getElementById("finale");
+    const canvas = document.getElementById("fireworks");
+    const cake = document.getElementById("cake");
+    const wish = document.getElementById("wish");
+
+    finale.classList.add("show");
+
+    // 1. Fireworks first
+    launchFireworks(canvas, 6000);
+
+    // Fairy dust drifting up during the show
+    for (let i = 0; i < 14; i++) {
+      const f = document.createElement("div");
+      f.className = "fairy";
+      f.textContent = ["✨", "🌟", "💫", "🧚", "🦋"][i % 5];
+      f.style.left = (4 + Math.random() * 92) + "vw";
+      f.style.animationDelay = (Math.random() * 4) + "s";
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 11000);
+    }
+
+    // 2. Cake slides in after fireworks, then layers of candles appear
+    setTimeout(() => cake.classList.add("in"), 6200);
+    const lightTime = buildCandles(cake);
+
+    // 3. Wish text and sparkle burst
+    setTimeout(() => {
+      wish.classList.add("in");
+      burst();
+    }, lightTime + 700);
+
+    // 4. Then the real message
+    setTimeout(() => {
+      finale.classList.remove("show");
+      burst();
+      messageOverlay.classList.add("show");
+    }, lightTime + 4000);
+  }
+
+  document.getElementById("subNext").addEventListener("click", () => {
+    document.getElementById("subscribe").classList.remove("show");
+    showFinale();
+  });
+
+  document.getElementById("close").addEventListener("click", () => {
+    messageOverlay.classList.remove("show");
+    burst();
+  });
+</script>
+</body>
+</html>
